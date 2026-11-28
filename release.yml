@@ -1,0 +1,22 @@
+# Sürüm yayınlama: package.json'da "version" artırılır, sonra
+#   git tag v3.4.1 && git push --tags
+# Bu iş Windows'ta kurulum dosyasını derleyip NovenzaArte/divanis-uretim-takip-releases
+# deposuna GitHub Release olarak yükler. Kurulu programlar oradan kendini günceller.
+# Gerekli secret: RELEASES_TOKEN (releases deposuna "Contents: Read and write" yetkili token)
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npx electron-builder --win --x64 --publish always
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
